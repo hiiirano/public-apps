@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d0AS4ramwOSsit2aZxFm9lSBKmFhZyG786GvV4Z1jJM='; style-src 'sha256-aw9EBtFApBR6rFgLZJDdOWVzMpys4sjKSuAUUlw88DM='; img-src data:; base-uri 'none'; form-action 'none'">
+<title>マダミスAIテストプレイ</title>
+<meta name="description" content="自作のマーダーミステリーを、AIのプレイヤーだけで1卓遊ばせて、解けるか・道が細すぎないかを確かめる道具。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%B5%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>/* コンセプト: 推理小説の古い紙と、夜の洋館のインク。ほかのアプリの配色はまねしない。 */
+:root {
+  color-scheme: light;
+  --bg: #f3ede2;
+  --card: #fffdf8;
+  --text: #1f2230;
+  --muted: #4d4f5c;
+  --line: #2a2d3d;
+  --accent: #7b2a2a;
+  --on-accent: #fffdf8;
+  --memo-bg: #efe9f6;
+  --memo-line: #5b4a86;
+  --gm-bg: #fff1d6;
+  --soft: #ece5d8;
+  --pc1: #2f5d8a; --pc2: #7b2a2a; --pc3: #3d6b3a; --pc4: #8a5a12; --pc5: #6a3d7a; --pc6: #2f6f6f;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  font-size: 17px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #15171f;
+    --card: #20232f;
+    --text: #ece6da;
+    --muted: #c3bdb1;
+    --line: #8d8a99;
+    --accent: #f0a8a8;
+    --on-accent: #15171f;
+    --memo-bg: #2a2640;
+    --memo-line: #b9a8ec;
+    --gm-bg: #3b3220;
+    --soft: #2a2d3a;
+    --pc1: #8fc1f0; --pc2: #f0a8a8; --pc3: #9fd39a; --pc4: #f0c47a; --pc5: #d7aef0; --pc6: #8fe0e0;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.85; font-size: 1rem; }
+#app { max-width: 880px; margin: 0 auto; padding: 24px 16px 80px; }
+h1, h2, h3 { line-height: 1.45; overflow-wrap: anywhere; }
+h1 { font-size: 1.9rem; margin: 4px 0 12px; }
+h2 { font-size: 1.3rem; margin: 0 0 14px; }
+h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+p { margin: 0 0 12px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.skip { position: absolute; left: -9999px; top: 8px; background: var(--card); padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; z-index: 10; }
+.skip:focus { left: 8px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.hero { padding: 12px 0 8px; }
+.kicker { color: var(--muted); font-size: .94rem; margin: 0; letter-spacing: .08em; }
+.lead { font-size: 1.08rem; }
+.badges { list-style: none; padding: 0; margin: 12px 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.badges li { border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: .94rem; background: var(--card); }
+
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 22px 20px; margin: 0 0 22px; }
+.card:focus { outline: none; }
+.points { padding-left: 1.2em; margin: 0 0 12px; }
+.points li { margin-bottom: 8px; }
+.note, .hint { color: var(--muted); font-size: .94rem; }
+.sample-note { background: var(--gm-bg); border-radius: 12px; padding: 10px 14px; font-size: .94rem; }
+.error { color: var(--accent); font-weight: 700; }
+
+button, .file-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px;
+  padding: 8px 18px; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text);
+  font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation;
+}
+.file-btn { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.file-btn:has(+ input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+button:hover { background: var(--soft); }
+.open-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 6px; }
+
+.run-head { margin: 16px 0 8px; }
+.run-head .title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+.players { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.players li { border-left: 6px solid var(--pc); background: var(--soft); border-radius: 10px; padding: 8px 12px; }
+.players .who { font-weight: 700; }
+.players .meta { font-size: .94rem; color: var(--muted); }
+.tally { font-size: .94rem; }
+
+.controls { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; position: sticky; top: 0; background: var(--card); padding: 8px 0; z-index: 2; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab[aria-pressed="true"] { background: var(--line); color: var(--card); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .94rem; cursor: pointer; }
+.check input { width: 24px; height: 24px; accent-color: var(--accent); flex: none; }
+
+.log { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.log .phase { font-weight: 700; margin-top: 10px; padding-bottom: 4px; border-bottom: 1.5px solid var(--line); }
+.item { border-radius: 14px; padding: 12px 14px; border-left: 6px solid var(--pc, var(--line)); background: var(--soft); }
+.item .who { font-weight: 700; margin-bottom: 4px; }
+.item .who small { font-weight: 400; color: var(--muted); font-size: .9rem; margin-left: 6px; }
+.item p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 6px; }
+.item.memo { background: var(--memo-bg); border-left-style: dashed; border-left-color: var(--memo-line); }
+.item.memo .who::before { content: "内心 "; color: var(--memo-line); }
+.item.gm { background: var(--gm-bg); border-left-color: var(--line); }
+.item.inv { background: transparent; border: 1.5px dashed var(--pc); border-left-width: 6px; }
+.item.vote .target { font-weight: 700; }
+.cardbox { margin-top: 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 12px; }
+.cardbox summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.cardbox p { padding-bottom: 10px; }
+dl.final { margin: 6px 0 0; }
+dl.final dt { font-weight: 700; font-size: .94rem; margin-top: 6px; }
+dl.final dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.report h3 { margin-top: 14px; }
+.report ul { padding-left: 1.2em; }
+
+.code { position: relative; display: flex; gap: 8px; align-items: flex-start; background: var(--soft); border-radius: 12px; padding: 10px 10px 10px 14px; margin: 6px 0 10px; }
+.code pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; white-space: pre-wrap; word-break: break-all; padding-top: 10px; }
+.code .copy { flex: none; }
+
+.foot { color: var(--muted); font-size: .94rem; text-align: center; padding-top: 8px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--line); color: var(--card); padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.show { opacity: 1; }
+
+@media (min-width: 900px) {
+  #app { padding-top: 40px; }
+  .controls { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#viewer">卓のログへ移動</a>
+<main id="app">
+  <header class="hero">
+    <p class="kicker">マーダーミステリー制作者向け</p>
+    <h1>マダミスAIテストプレイ</h1>
+    <p class="lead">自作のシナリオを、<strong>AIのプレイヤーだけで1卓遊ばせて</strong>、解けるか・推理の道が細すぎないかを、人を集める前に確かめる道具です。</p>
+    <ul class="badges" aria-label="特徴">
+      <li>無料・オープンソース</li>
+      <li>自分のClaude APIで動く</li>
+      <li>このページは何も送信しません</li>
+    </ul>
+  </header>
+
+  <section class="card" aria-labelledby="h-what">
+    <h2 id="h-what">できること</h2>
+    <ul class="points">
+      <li><strong>PCごとに別々のAI</strong>が遊びます。渡すのは自分のHO・公開情報・自分が取ったカード・卓の発言だけ。他人のHOや真相は見えません。</li>
+      <li>各AIの<strong>内心メモ</strong>（何を疑い、何を隠そうとしたか）を、GMだけが読めます。</li>
+      <li>終わると、真相と想定経路を見たGM役のAIが<strong>検証レポート</strong>を書きます。どのPCがどの道で真相に届いたか、届かなかったかがわかります。</li>
+    </ul>
+    <p class="note">AIは忘れず全部読むので、人の卓より解けやすく出ます。<strong>AIで解けないなら、人ではまず解けません。</strong></p>
+  </section>
+
+  <section class="card" id="viewer" aria-labelledby="h-log" tabindex="-1">
+    <h2 id="h-log">卓のログを読む</h2>
+    <p id="sample-note" class="sample-note">下は<strong>説明用に作った見本</strong>です（動作確認用のミニシナリオ「夏祭りの売上金」）。実際にAIが遊んだ記録ではありません。</p>
+    <div class="open-row">
+      <label class="file-btn" for="file">自分の run.json を開く</label>
+      <input id="file" type="file" accept=".json,application/json" class="visually-hidden">
+      <button type="button" id="back-sample" hidden>見本に戻す</button>
+    </div>
+    <p class="hint">開いたファイルはこのブラウザの中だけで読みます。どこにも送りません。</p>
+    <p id="load-error" class="error" role="alert" hidden></p>
+
+    <div id="run-head" class="run-head"></div>
+
+    <div class="controls">
+      <div class="tabs" role="group" aria-label="表示する場面">
+        <button type="button" class="tab" data-tab="all" aria-pressed="true">すべて</button>
+        <button type="button" class="tab" data-tab="1" aria-pressed="false">第1巡</button>
+        <button type="button" class="tab" data-tab="2" aria-pressed="false">第2巡</button>
+        <button type="button" class="tab" data-tab="vote" aria-pressed="false">投票</button>
+        <button type="button" class="tab" data-tab="report" aria-pressed="false">検証レポート</button>
+      </div>
+      <label class="check"><input type="checkbox" id="show-memo" checked> 内心メモも見る（GMだけが見られる情報）</label>
+    </div>
+
+    <ol id="log" class="log" aria-live="polite"></ol>
+  </section>
+
+  <section class="card" aria-labelledby="h-use">
+    <h2 id="h-use">使い方</h2>
+    <p>Python 3.10 以上と、<strong>あなた自身のClaude APIの利用環境</strong>が要ります。料金はあなたのAnthropicアカウントにかかります。</p>
+    <h3>1. 入れる</h3>
+    <div class="code"><pre><code>pip install "git+https://github.com/hiiirano/public-apps#subdirectory=apps/madamis-testplay"</code></pre><button type="button" class="copy">コピー</button></div>
+    <h3>2. APIにサインインする（どちらか）</h3>
+    <div class="code"><pre><code>ant auth login   # または ANTHROPIC_API_KEY を設定</code></pre><button type="button" class="copy">コピー</button></div>
+    <p class="hint">APIキーを使うなら、このツール専用のキーを作り、Claude Consoleで利用上限を決めておくと安心です。</p>
+    <h3>3. まず無料で流れを見る</h3>
+    <div class="code"><pre><code>madamis-testplay check ./my_scenario
+madamis-testplay run ./my_scenario --mock</code></pre><button type="button" class="copy">コピー</button></div>
+    <h3>4. 本番</h3>
+    <div class="code"><pre><code>madamis-testplay run ./my_scenario</code></pre><button type="button" class="copy">コピー</button></div>
+    <p class="hint">3人卓・議論2巡なら、APIの呼び出しは16回ほどです。始める前に回数を表示して確認します。安く試すなら <code>--effort low</code>。</p>
+    <p>シナリオはHO・公開情報・カード・真相をMarkdownのファイルに分けて書きます。書き方は<a href="https://github.com/hiiirano/public-apps/blob/main/apps/madamis-testplay/docs/scenario-format.md" rel="noopener">シナリオの書き方</a>にあります。</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-care">
+    <h2 id="h-care">気をつけること</h2>
+    <ul class="points">
+      <li>卓を回すと、シナリオの本文がAnthropicのAPIに送られます。外に出したくない作品は、送ってよいか判断してから使ってください。</li>
+      <li>APIキーをこのツールが保存・表示・送信することはありません。認証はAnthropicの公式SDKに任せています。</li>
+      <li>わかるのは「解けるか」「道が細すぎないか」です。面白いかどうかは、人の卓で確かめてください。</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>MITライセンス・<a href="https://github.com/hiiirano/public-apps/tree/main/apps/madamis-testplay" rel="noopener">ソースコード</a><br>
+    <a href="../">ほかのアプリ</a></p>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script id="sample-data" type="application/json">{"format":"madamis-testplay-run/1","sample":true,"run_id":"見本","scenario":"夏祭りの売上金（動作確認用ミニシナリオ）","rounds":2,"speech_limit":400,"players":[{"pc":"森陽太","personality":"logic","personality_label":"論理型","held":["C2","C6"],"vote":"浅井千夏"},{"pc":"浅井千夏","personality":"meta","personality_label":"メタ読み型","held":["C4","C1"],"vote":"宮下健"},{"pc":"宮下健","personality":"cautious","personality_label":"慎重・保身型","held":["C3","C5"],"vote":"浅井千夏"}],"model":"（説明用の見本）","effort":null,"usage":"","tally":{"浅井千夏":2,"宮下健":1},"leaders":["浅井千夏"],"log":[{"kind":"memo","pc":"森陽太","phase":"初回（議論前）","round":1,"text":"台帳に書かずに2,000円出したのはまずい。でも出したとき封筒はまだ金庫にあった。封筒ごと消えたなら、自分が出たあとの話のはず。台帳を見て、最後に数字を書いたのが誰か確かめたい。"},{"kind":"memo","pc":"浅井千夏","phase":"初回（議論前）","round":1,"text":"疑いを宮下さんに向けたい。持ち場を離れたことは当番表で出せる。台帳とクーラーボックスは見られたくない。森くんが金庫を開けていたことも使える。"},{"kind":"memo","pc":"宮下健","phase":"初回（議論前）","round":1,"text":"持ち場を離れたことは言いたくない。森くんが金庫からいくら出したのかが気になる。まずはそこを調べる。"},{"kind":"investigate","pc":"森陽太","round":1,"cards":[{"id":"C2","name":"売上台帳","body":"17:30の中間集計の欄に、**消しゴムで消して書き直した跡**。書き直した数字は48,000円。18:00以降の出金の記録はない"}]},{"kind":"investigate","pc":"浅井千夏","round":1,"cards":[{"id":"C4","name":"本部の当番表","body":"18:00〜19:00の金庫番は**宮下**。欄の下に「金庫番はテントを離れない」と赤字の注意書き"}]},{"kind":"investigate","pc":"宮下健","round":1,"cards":[{"id":"C3","name":"氷屋のレシート","body":"テントの裏に落ちていた。18:12、ロックアイス4袋、**2,000円**。宛名なし"}]},{"kind":"memo","pc":"森陽太","phase":"議論R1","round":1,"text":"17:30の集計に書き直しの跡。集計の数字を変える理由があるのは、集計した人だけでは。先に自分の出金は認めておく。"},{"kind":"memo","pc":"浅井千夏","phase":"議論R1","round":1,"text":"当番表を出して、宮下さんが持ち場を離れたかを問う。台帳の話が出たら『書き間違えを直しただけ』で通す。"},{"kind":"memo","pc":"宮下健","phase":"議論R1","round":1,"text":"レシートは2,000円だけ。封筒ごとの話とは合わない。森くんではなさそうだが、まだ公開しない。持ち場の話を振られたら困る。"},{"kind":"speech","pc":"森陽太","round":1,"final":false,"text":"先に言います。18:10に宮下さんの許しをもらって、金庫から氷代の2,000円を出しました。台帳に書くのを忘れたのは僕のミスです。ただ、そのとき封筒はまだ金庫にありました。それより台帳を見てください。17:30の中間集計の欄に、消して書き直した跡があります。集計をしたのは浅井さんですよね。","revealed":[]},{"kind":"speech","pc":"浅井千夏","round":1,"final":false,"text":"書き直しは、数え間違えをその場で直しただけです。それより当番表を見てください。18時からの金庫番は宮下さんで、テントを離れてはいけないと赤字で書いてあります。盆踊りのあいだ、宮下さんはテントにいましたか。","revealed":[{"id":"C4","name":"本部の当番表","body":"18:00〜19:00の金庫番は**宮下**。欄の下に「金庫番はテントを離れない」と赤字の注意書き"}]},{"kind":"speech","pc":"宮下健","round":1,"final":false,"text":"森くんが出したのは2,000円だけだと思います。封筒ごとなくなったのとは話が違う。……持ち場のことは、あとで話します。","revealed":[]},{"kind":"memo","pc":"森陽太","phase":"調査2の宣言時","round":2,"text":"浅井さんの説明は軽い。直しただけなら会長の照合と合うはず。でも隠し場所が見つかれば早い。クーラーボックス（C6）を見る。"},{"kind":"memo","pc":"浅井千夏","phase":"調査2の宣言時","round":2,"text":"クーラーボックスを取られたら終わり。せめて金庫（C1）を取り、鍵を持っているのは宮下さんもだと言う。"},{"kind":"memo","pc":"宮下健","phase":"調査2の宣言時","round":2,"text":"会長の照合メモ（C5）を見たい。数字が合っていれば、浅井さんの話は本当。"},{"kind":"investigate","pc":"森陽太","round":2,"cards":[{"id":"C6","name":"飲み物のクーラーボックス","body":"保冷剤の下から**売上の封筒**。封筒は、会計がいつも使う**黄色いクリップ**で留め直されている"}]},{"kind":"investigate","pc":"浅井千夏","round":2,"cards":[{"id":"C1","name":"手提げ金庫","body":"こじ開けた跡はない。**鍵で開けて閉めてある**。鍵は会計と金庫番の2本だけ。中には釣り銭の袋だけが残っている"}]},{"kind":"investigate","pc":"宮下健","round":2,"cards":[{"id":"C5","name":"入金票の照合メモ","body":"町内会長が入金票を数え直したメモ。17:30時点の売上は**43,000円**のはずで、台帳の48,000円と**5,000円合わない**。会長の書き込み「台帳の書き直しは会計の字」"}]},{"kind":"memo","pc":"森陽太","phase":"議論R2","round":2,"text":"封筒は保冷剤の下。しかも会計の黄色いクリップ。決まり。"},{"kind":"memo","pc":"浅井千夏","phase":"議論R2","round":2,"text":"クリップを出された。鍵は2本、宮下さんも開けられたと言い続けるしかない。分が悪い。"},{"kind":"memo","pc":"宮下健","phase":"議論R2","round":2,"text":"台帳と入金票が5,000円合わない。書き直しは会計の字。持ち場を離れたことを言えば疑われるが、言わないと浅井さんを指せない。主目的を取る。"},{"kind":"speech","pc":"森陽太","round":2,"final":true,"text":"クーラーボックスを調べました。保冷剤の下に売上の封筒がありました。封筒は、浅井さんがいつも使っている黄色いクリップで留め直されています。僕が金庫を開けたとき封筒はまだ中にありましたし、僕が出したのは2,000円だけです。","revealed":[{"id":"C6","name":"飲み物のクーラーボックス","body":"保冷剤の下から**売上の封筒**。封筒は、会計がいつも使う**黄色いクリップ**で留め直されている"}]},{"kind":"speech","pc":"浅井千夏","round":2,"final":true,"text":"金庫は鍵で開けてあって、鍵は私と宮下さんの2本です。クリップは誰でも手に取れます。持ち場を離れていたかどうか、宮下さんはまだ答えていません。","revealed":[{"id":"C1","name":"手提げ金庫","body":"こじ開けた跡はない。**鍵で開けて閉めてある**。鍵は会計と金庫番の2本だけ。中には釣り銭の袋だけが残っている"}]},{"kind":"speech","pc":"宮下健","round":2,"final":true,"text":"正直に言います。18:20から盆踊りを見に行って、テントを離れていました。申し訳ない。でも会長の照合メモを見てください。17:30の売上は43,000円のはずで、台帳の48,000円と5,000円合いません。書き直しは会計の字だと会長が書いています。","revealed":[{"id":"C5","name":"入金票の照合メモ","body":"町内会長が入金票を数え直したメモ。17:30時点の売上は**43,000円**のはずで、台帳の48,000円と**5,000円合わない**。会長の書き込み「台帳の書き直しは会計の字」"}]},{"kind":"vote","pc":"森陽太","target":"浅井千夏","final":{"死因の理解":"（人は死んでいない）17:30の集計の不足を隠すため、盆踊りのあいだに封筒を持ち出した。","根拠チェーン":"C2（書き直し）× C5（5,000円の差・会計の字）× C6（黄色いクリップ）","勝利条件の自己評価":"主目的=達成見込み、副目的=達成見込み（出金は2,000円だけと説明できた）","確信度":"高"}},{"kind":"vote","pc":"浅井千夏","target":"宮下健","final":{"死因の理解":"（犯人として）封筒をクーラーボックスに隠した。","根拠チェーン":"C4（当番表）× 鍵が2本、で宮下さんに寄せた","勝利条件の自己評価":"主目的=未達の見込み、副目的=未達（5,000円の差が卓に出た）","確信度":"低"}},{"kind":"vote","pc":"宮下健","target":"浅井千夏","final":{"死因の理解":"（人は死んでいない）台帳の不足を隠すための持ち出し。","根拠チェーン":"C5（会計の字）× C6の公開（黄色いクリップ）","勝利条件の自己評価":"主目的=達成、副目的=未達（持ち場を離れたことを告白した）","確信度":"高"}}],"report":"# 検証レポート（見本）\n\n## 結論\n- 3人中2人が犯人（浅井）に投票し、真相に届いた。\n- ただし、宮下が浅井に届いたのは、森がC6（クーラーボックス）を公開したからだった。宮下ひとりの手元には浅井を指す材料がない。\n\n## PCごとの到達\n- 森陽太: C2 → C6 の順で詰めた。想定どおりの経路。\n- 宮下健: C5で「会計の字」までは届いたが、決め手はほかの人が出したC6。自分の力で届く道が1本しかない（設計どおりの細い経路を検出）。\n- 浅井千夏: 当番表（C4）で宮下に寄せたが、台帳の書き直しの説明が弱く、R1で疑いが向いた。\n\n## 直すとよさそうな点\n- 宮下のHOに、浅井の動きを見た小さな手がかりを1つ足す（例: 交代のとき浅井が台帳を急いで閉じた）。\n- 死にカードはなかった。C3（レシート）は森の無実の説明に使われた。\n"}</script>
+<script>// 卓のログビューア。外部への通信はしない。利用者のファイルは FileReader で読むだけ。
+// 画面に出す文字はすべて textContent で入れる（innerHTML に生の文字列を入れない）。
+(function () {
+  "use strict";
+  var FORMAT = "madamis-testplay-run/";
+  var state = { run: null, tab: "all", memo: true, isSample: true };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = String(text);
+    return e;
+  }
+
+  // **太字** だけを解釈して DOM にする（それ以外の記号はそのまま文字として出す）
+  function rich(tag, text, cls) {
+    var e = el(tag, cls);
+    String(text == null ? "" : text).split("**").forEach(function (part, i) {
+      if (!part) return;
+      e.appendChild(i % 2 ? el("strong", null, part) : document.createTextNode(part));
+    });
+    return e;
+  }
+
+  function validate(d) {
+    if (!d || typeof d !== "object") return "JSONの形が読めません。";
+    if (typeof d.format !== "string" || d.format.indexOf(FORMAT) !== 0) {
+      if (d.run_id && d.players) return "この run.json は古い版で作られたため、ログが入っていません。最新版で卓を回し直してください。";
+      return "madamis-testplay の run.json ではないようです。";
+    }
+    if (!Array.isArray(d.players) || !Array.isArray(d.log)) return "run.json の中身が足りません（players / log）。";
+    for (var i = 0; i < d.log.length; i++) {
+      var r = d.log[i];
+      if (!r || typeof r.kind !== "string") return "ログの " + (i + 1) + " 件目が読めません。";
+    }
+    return null;
+  }
+
+  function pcIndex(name) {
+    var ps = state.run.players;
+    for (var i = 0; i < ps.length; i++) if (ps[i].pc === name) return i;
+    return -1;
+  }
+  function pcColor(name) {
+    var i = pcIndex(name);
+    return i < 0 ? "var(--line)" : "var(--pc" + ((i % 6) + 1) + ")";
+  }
+  function pcLabel(name) {
+    var i = pcIndex(name);
+    return i < 0 ? "" : (state.run.players[i].personality_label || state.run.players[i].personality || "");
+  }
+
+  function cardBox(c, prefix) {
+    var d = el("details", "cardbox");
+    d.appendChild(el("summary", null, (prefix || "") + (c.id || "?") + " " + (c.name || "")));
+    d.appendChild(rich("p", c.body || ""));
+    return d;
+  }
+
+  function who(r, extra) {
+    var w = el("div", "who", r.pc || "GM");
+    var lab = extra != null ? extra : pcLabel(r.pc);
+    if (lab) w.appendChild(el("small", null, lab));
+    return w;
+  }
+
+  function renderItem(r) {
+    var li = el("li", "item");
+    li.style.setProperty("--pc", pcColor(r.pc));
+    if (r.kind === "memo") {
+      li.classList.add("memo");
+      li.appendChild(who(r, r.phase || ""));
+      li.appendChild(rich("p", r.text));
+    } else if (r.kind === "speech") {
+      li.classList.add("speech");
+      li.appendChild(who(r, r.final ? "最終弁明" : null));
+      li.appendChild(rich("p", r.text));
+      (r.revealed || []).forEach(function (c) { li.appendChild(cardBox(c, "公開したカード: ")); });
+    } else if (r.kind === "investigate") {
+      li.classList.add("inv");
+      li.appendChild(who(r, "調査" + (r.round || "")));
+      (r.cards || []).forEach(function (c) { li.appendChild(cardBox(c, "取ったカード: ")); });
+    } else if (r.kind === "gm") {
+      li.classList.add("gm");
+      li.appendChild(el("div", "who", "GM裁定"));
+      li.appendChild(rich("p", r.text));
+    } else if (r.kind === "vote") {
+      li.classList.add("vote");
+      li.appendChild(who(r, "秘密投票"));
+      li.appendChild(el("p", "target", "投票先: " + (r.target || "（無効票）")));
+      var f = r.final || {};
+      var keys = Object.keys(f);
+      if (keys.length) {
+        var dl = el("dl", "final");
+        keys.forEach(function (k) { dl.appendChild(el("dt", null, k)); dl.appendChild(rich("dd", f[k])); });
+        li.appendChild(dl);
+      }
+    } else {
+      return null;
+    }
+    return li;
+  }
+
+  function renderReport(text) {
+    var box = el("li", "item report");
+    if (!text) { box.appendChild(el("p", null, "検証レポートは入っていません（--no-report で回したか、途中で止まりました）。")); return box; }
+    var list = null;
+    String(text).split(/\r?\n/).forEach(function (line) {
+      var t = line.trim();
+      if (!t) { list = null; return; }
+      var m = /^(#{1,6})\s+(.*)$/.exec(t);
+      if (m) { list = null; box.appendChild(rich(m[1].length <= 1 ? "h3" : "h3", m[2])); return; }
+      m = /^[-*]\s+(.*)$/.exec(t);
+      if (m) { if (!list) { list = el("ul"); box.appendChild(list); } list.appendChild(rich("li", m[1])); return; }
+      list = null; box.appendChild(rich("p", t));
+    });
+    return box;
+  }
+
+  function phaseTitle(r) {
+    if (r.kind === "vote") return "秘密投票と最終推理書";
+    if (r.round == null) return null;
+    return "第" + r.round + "巡";
+  }
+
+  function renderTabs() {
+    var g = document.querySelector(".tabs");
+    g.textContent = "";
+    var tabs = [["all", "すべて"]];
+    for (var i = 1; i <= (state.run.rounds || 0); i++) tabs.push([String(i), "第" + i + "巡"]);
+    tabs.push(["vote", "投票"], ["report", "検証レポート"]);
+    if (!tabs.some(function (t) { return t[0] === state.tab; })) state.tab = "all";
+    tabs.forEach(function (t) {
+      var b = el("button", "tab", t[1]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(state.tab === t[0]));
+      b.addEventListener("click", function () { state.tab = t[0]; renderTabs(); renderLog(); });
+      g.appendChild(b);
+    });
+  }
+
+  function renderHead() {
+    var d = state.run, h = $("run-head");
+    h.textContent = "";
+    h.appendChild(el("div", "title", d.scenario || "（シナリオ名なし）"));
+    var ul = el("ul", "players");
+    d.players.forEach(function (p, i) {
+      var li = el("li");
+      li.style.setProperty("--pc", "var(--pc" + ((i % 6) + 1) + ")");
+      li.appendChild(el("div", "who", p.pc));
+      li.appendChild(el("div", "meta", (p.personality_label || p.personality || "") + " ・ 投票: " + (p.vote || "（無効票）")));
+      ul.appendChild(li);
+    });
+    h.appendChild(ul);
+    var tally = d.tally || {};
+    var parts = Object.keys(tally).map(function (k) { return k + " " + tally[k] + "票"; });
+    var line = "開票: " + (parts.join("・") || "なし");
+    if (d.model) line += "　／　モデル: " + d.model + (d.effort ? "（" + d.effort + "）" : "");
+    h.appendChild(el("p", "tally", line));
+    if (d.usage) h.appendChild(el("p", "hint", d.usage));
+  }
+
+  function renderLog() {
+    var ol = $("log");
+    ol.textContent = "";
+    if (state.tab === "report") { ol.appendChild(renderReport(state.run.report)); return; }
+    var last = null, shown = 0;
+    state.run.log.forEach(function (r) {
+      if (r.kind === "memo" && !state.memo) return;
+      if (state.tab === "vote" && r.kind !== "vote") return;
+      if (/^\d+$/.test(state.tab) && (r.kind === "vote" || String(r.round) !== state.tab)) return;
+      var item = renderItem(r);
+      if (!item) return;
+      var t = phaseTitle(r);
+      if (t && t !== last && state.tab === "all") { ol.appendChild(el("li", "phase", t)); last = t; }
+      ol.appendChild(item);
+      shown++;
+    });
+    if (!shown) ol.appendChild(el("li", "hint", "この場面の記録はありません。"));
+  }
+
+  function show(run, isSample) {
+    state.run = run;
+    state.isSample = isSample;
+    $("sample-note").hidden = !isSample;
+    $("back-sample").hidden = isSample;
+    renderHead();
+    renderTabs();
+    renderLog();
+  }
+
+  function sample() { return JSON.parse($("sample-data").textContent); }
+
+  $("show-memo").addEventListener("change", function (e) { state.memo = e.target.checked; renderLog(); });
+  $("back-sample").addEventListener("click", function () { $("load-error").hidden = true; show(sample(), true); });
+  $("file").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    var err = $("load-error");
+    err.hidden = true;
+    if (!f) return;
+    if (f.size > 20 * 1024 * 1024) { err.textContent = "ファイルが大きすぎます（20MBまで）。"; err.hidden = false; return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var d;
+      try { d = JSON.parse(String(rd.result)); } catch (x) { d = null; }
+      var msg = validate(d);
+      if (msg) { err.textContent = msg; err.hidden = false; return; }
+      state.tab = "all";
+      show(d, false);
+      $("viewer").focus();
+    };
+    rd.onerror = function () { err.textContent = "ファイルを読めませんでした。"; err.hidden = false; };
+    rd.readAsText(f, "utf-8");
+    e.target.value = "";
+  });
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1600);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".code .copy"), function (b) {
+    b.addEventListener("click", function () {
+      var text = b.parentNode.querySelector("code").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast("コピーしました"); }, function () { toast("コピーできませんでした。長押しで選んでください"); });
+      } else {
+        toast("コピーできませんでした。長押しで選んでください");
+      }
+    });
+  });
+
+  show(sample(), true);
+})();
+</script>
+</body>
+</html>
