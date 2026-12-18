@@ -1,0 +1,8 @@
+runs/
+__pycache__/
+*.egg-info/
+.venv/
+.env
+build/
+dist/
+node_modules/

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "madamis-testplay"
+version = "0.1.0"
+description = "マーダーミステリーのシナリオをAIプレイヤーに遊ばせて、解けるかを確かめるツール"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["anthropic>=2.20"]
+
+[project.scripts]
+madamis-testplay = "madamis_testplay.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

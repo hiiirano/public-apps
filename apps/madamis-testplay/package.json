@@ -1,0 +1,14 @@
+{
+  "name": "madamis-testplay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "マダミスAIテストプレイ：自作シナリオをAIプレイヤーだけで1卓遊ばせて解けるかを確かめるCLI（Python）と、その紹介・ログビューアのページ",
+  "scripts": {
+    "build": "python3 -I scripts/build.py",
+    "test": "python3 -I -m unittest discover -s tests -q",
+    "test:web": "node tests/web_check.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

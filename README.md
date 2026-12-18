@@ -16,6 +16,7 @@
 | 7 | 筋トレ記録 gym-log | 公開中 | https://hiiirano.github.io/public-apps/gym-log/ | [`apps/gym-log/`](apps/gym-log/) |
 | 8 | 冷蔵庫つめつめパズル | 公開中 | https://hiiirano.github.io/public-apps/fridge-puzzle/ | [`apps/fridge-puzzle/`](apps/fridge-puzzle/) |
 | 9 | 日陰MAP 新宿β | 開発中 | - | [`apps/shade-map/`](apps/shade-map/) |
+| 10 | マダミスAIテストプレイ madamis-testplay | 公開中 | https://hiiirano.github.io/public-apps/madamis-testplay/ | [`apps/madamis-testplay/`](apps/madamis-testplay/) |
 
 入口ページ: https://hiiirano.github.io/public-apps/
 

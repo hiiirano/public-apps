@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--CSP-->
+<title>マダミスAIテストプレイ</title>
+<meta name="description" content="自作のマーダーミステリーを、AIのプレイヤーだけで1卓遊ばせて、解けるか・道が細すぎないかを確かめる道具。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%B5%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<a class="skip" href="#viewer">卓のログへ移動</a>
+<main id="app">
+  <header class="hero">
+    <p class="kicker">マーダーミステリー制作者向け</p>
+    <h1>マダミスAIテストプレイ</h1>
+    <p class="lead">自作のシナリオを、<strong>AIのプレイヤーだけで1卓遊ばせて</strong>、解けるか・推理の道が細すぎないかを、人を集める前に確かめる道具です。</p>
+    <ul class="badges" aria-label="特徴">
+      <li>無料・オープンソース</li>
+      <li>自分のClaude APIで動く</li>
+      <li>このページは何も送信しません</li>
+    </ul>
+  </header>
+
+  <section class="card" aria-labelledby="h-what">
+    <h2 id="h-what">できること</h2>
+    <ul class="points">
+      <li><strong>PCごとに別々のAI</strong>が遊びます。渡すのは自分のHO・公開情報・自分が取ったカード・卓の発言だけ。他人のHOや真相は見えません。</li>
+      <li>各AIの<strong>内心メモ</strong>（何を疑い、何を隠そうとしたか）を、GMだけが読めます。</li>
+      <li>終わると、真相と想定経路を見たGM役のAIが<strong>検証レポート</strong>を書きます。どのPCがどの道で真相に届いたか、届かなかったかがわかります。</li>
+    </ul>
+    <p class="note">AIは忘れず全部読むので、人の卓より解けやすく出ます。<strong>AIで解けないなら、人ではまず解けません。</strong></p>
+  </section>
+
+  <section class="card" id="viewer" aria-labelledby="h-log" tabindex="-1">
+    <h2 id="h-log">卓のログを読む</h2>
+    <p id="sample-note" class="sample-note">下は<strong>説明用に作った見本</strong>です（動作確認用のミニシナリオ「夏祭りの売上金」）。実際にAIが遊んだ記録ではありません。</p>
+    <div class="open-row">
+      <label class="file-btn" for="file">自分の run.json を開く</label>
+      <input id="file" type="file" accept=".json,application/json" class="visually-hidden">
+      <button type="button" id="back-sample" hidden>見本に戻す</button>
+    </div>
+    <p class="hint">開いたファイルはこのブラウザの中だけで読みます。どこにも送りません。</p>
+    <p id="load-error" class="error" role="alert" hidden></p>
+
+    <div id="run-head" class="run-head"></div>
+
+    <div class="controls">
+      <div class="tabs" role="group" aria-label="表示する場面">
+        <button type="button" class="tab" data-tab="all" aria-pressed="true">すべて</button>
+        <button type="button" class="tab" data-tab="1" aria-pressed="false">第1巡</button>
+        <button type="button" class="tab" data-tab="2" aria-pressed="false">第2巡</button>
+        <button type="button" class="tab" data-tab="vote" aria-pressed="false">投票</button>
+        <button type="button" class="tab" data-tab="report" aria-pressed="false">検証レポート</button>
+      </div>
+      <label class="check"><input type="checkbox" id="show-memo" checked> 内心メモも見る（GMだけが見られる情報）</label>
+    </div>
+
+    <ol id="log" class="log" aria-live="polite"></ol>
+  </section>
+
+  <section class="card" aria-labelledby="h-use">
+    <h2 id="h-use">使い方</h2>
+    <p>Python 3.10 以上と、<strong>あなた自身のClaude APIの利用環境</strong>が要ります。料金はあなたのAnthropicアカウントにかかります。</p>
+    <h3>1. 入れる</h3>
+    <div class="code"><pre><code>pip install "git+https://github.com/hiiirano/public-apps#subdirectory=apps/madamis-testplay"</code></pre><button type="button" class="copy">コピー</button></div>
+    <h3>2. APIにサインインする（どちらか）</h3>
+    <div class="code"><pre><code>ant auth login   # または ANTHROPIC_API_KEY を設定</code></pre><button type="button" class="copy">コピー</button></div>
+    <p class="hint">APIキーを使うなら、このツール専用のキーを作り、Claude Consoleで利用上限を決めておくと安心です。</p>
+    <h3>3. まず無料で流れを見る</h3>
+    <div class="code"><pre><code>madamis-testplay check ./my_scenario
+madamis-testplay run ./my_scenario --mock</code></pre><button type="button" class="copy">コピー</button></div>
+    <h3>4. 本番</h3>
+    <div class="code"><pre><code>madamis-testplay run ./my_scenario</code></pre><button type="button" class="copy">コピー</button></div>
+    <p class="hint">3人卓・議論2巡なら、APIの呼び出しは16回ほどです。始める前に回数を表示して確認します。安く試すなら <code>--effort low</code>。</p>
+    <p>シナリオはHO・公開情報・カード・真相をMarkdownのファイルに分けて書きます。書き方は<a href="https://github.com/hiiirano/public-apps/blob/main/apps/madamis-testplay/docs/scenario-format.md" rel="noopener">シナリオの書き方</a>にあります。</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-care">
+    <h2 id="h-care">気をつけること</h2>
+    <ul class="points">
+      <li>卓を回すと、シナリオの本文がAnthropicのAPIに送られます。外に出したくない作品は、送ってよいか判断してから使ってください。</li>
+      <li>APIキーをこのツールが保存・表示・送信することはありません。認証はAnthropicの公式SDKに任せています。</li>
+      <li>わかるのは「解けるか」「道が細すぎないか」です。面白いかどうかは、人の卓で確かめてください。</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>MITライセンス・<a href="https://github.com/hiiirano/public-apps/tree/main/apps/madamis-testplay" rel="noopener">ソースコード</a><br>
+    <a href="../">ほかのアプリ</a></p>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script id="sample-data" type="application/json">__SAMPLE_JSON__</script>
+<script>/*__SCRIPT__*/</script>
+</body>
+</html>
