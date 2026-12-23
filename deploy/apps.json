@@ -1,4 +1,5 @@
 [
+  {"slug": "joubiyori", "emoji": "📖", "name": "条文日和｜行政書士試験", "note": "絵で解く○×問題。迷ったらその場で条文を確認", "show": true},
   {"slug": "warikan", "emoji": "🧮", "name": "割り勘", "note": "飲み会の会計を、多め・少なめ・おごり込みで30秒で", "show": true},
   {"slug": "gym-log", "emoji": "🏋️", "name": "筋トレ記録", "note": "マシンも自重も、前回を見ながら記録", "show": true},
   {"slug": "meal-planner", "emoji": "🍽️", "name": "週間献立プランナー", "note": "苦手も残り物も、絵で選べる1週間の朝昼晩", "show": true},

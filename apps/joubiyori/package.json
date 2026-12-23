@@ -1,0 +1,15 @@
+{
+  "name": "joubiyori",
+  "description": "条文日和 | 行政書士試験の○×演習と条文検索",
+  "version":"1.0.0",
+  "private":true,
+  "type":"module",
+  "scripts":{
+    "dev":"vite --host 127.0.0.1",
+    "test":"node --import tsx --test src/*.test.ts",
+    "typecheck":"tsc --noEmit",
+    "build":"node build.mjs"
+  },
+  "dependencies":{"react":"19.2.6","react-dom":"19.2.6","lucide-react":"1.31.0"},
+  "devDependencies":{"@types/react":"19.2.14","@types/react-dom":"19.2.3","@types/node":"22.19.19","typescript":"5.9.3","esbuild":"0.28.0","tsx":"4.22.1","vite":"8.0.13"}
+}
