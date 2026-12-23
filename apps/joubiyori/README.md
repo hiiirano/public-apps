@@ -4,6 +4,17 @@
 
 「誤りだったのは、どの言葉か」を一問ずつ確かめるための学習アプリです。イラストと事例を読み、○×を選ぶと、正誤・理由・次の復習日が出ます。根拠の条文と別の設問を、同じ画面でたどれます。
 
+<a href="https://hiiirano.github.io/public-apps/joubiyori/?q=01a"><img src="https://hiiirano.github.io/public-apps/shots/joubiyori.jpg" width="270" alt="船の沈没と失踪宣告の設問。正しい、誤りの二択を表示したスマホ画面"></a>
+
+## 試してみる
+
+| 確かめたいこと | 操作 | 見るところ |
+|---|---|---|
+| 正誤の根拠を探す | [失踪宣告](https://hiiirano.github.io/public-apps/joubiyori/?q=01a)を解き、民法31条から30条を開く | 二つの条文がそれぞれ何を定めるか |
+| 条件の違いを見つける | [市の処分](https://hiiirano.github.io/public-apps/joubiyori/?q=22a)を解き、同じ条文のもう一問に進む | 根拠が条例の場合と法律の場合で、どの言葉が変わるか |
+| 苦手な問題を残す | [商品の受領](https://hiiirano.github.io/public-apps/joubiyori/?q=68a)にしおりを付け、メモを保存して再読み込みする | 学習ノートに問題とメモが残るか |
+| 問題だけを共有する | 解答後に問題のリンクをコピーし、別のブラウザで開く | 回答やメモを含まず、解く前の画面になるか |
+
 ## 学習の流れ
 
 - 今日の5問には、復習日を迎えた問題を最大3問入れます。不正解は翌日、正解を重ねると3・7・14・30・60日後に復習します。日付は日本時間です。復習待ちの全問は「問題一覧」にあります。
@@ -25,7 +36,7 @@
 Node.js 24、React、TypeScript、esbuild。アプリ内のパスはすべて相対指定で、サブディレクトリに静的配信できます。
 
 ~~~sh
-npm install
+npm ci
 npm test
 npm run typecheck
 npm run build
