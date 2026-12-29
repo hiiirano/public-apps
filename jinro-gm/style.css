@@ -165,7 +165,7 @@ dialog .go, dialog .wide { margin-top: 14px; }
 dialog p + .go { margin-top: 20px; }
 dialog .go + .alt { width: 100%; margin-top: 10px; }
 #toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 9; background: var(--ink); color: var(--earth); font-weight: 700; padding: 10px 20px; border-radius: 24px; width: max-content; max-width: 90vw; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (min-width: 600px) { .pick { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } }
 @media (max-width: 899px) { .cols > * + * > h2:first-child { margin-top: 30px; } }
