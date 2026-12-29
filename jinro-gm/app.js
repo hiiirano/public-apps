@@ -547,7 +547,7 @@ const hold = (label        , act        )         => `<button type="button" clas
 /** 読み上げる場面の下のボタン。左でもう一度読む、右で進む */
 const nav = (label        , act        , extra = "")         => `<div class="nav">${noVoice || !game || !G.speech(game).length ? "" : `<button type="button" class="alt" data-act="say">もう一度<br>読む</button>`}${main(label, act, extra)}</div>`;
 /** 読み上げる文を、同じ文のまま大きく出す */
-const lines = (g      )         => G.speech(g).map((t) => `<span>${(t.match(/[^、]+、?/g) ?? [t]).map((x) => `<i>${esc(x)}</i>`).join("")}</span>`).join("");
+const lines = (g      )         => G.speech(g).map((t) => `<span>${(t.match(/[^、。]+[、。]?/g) ?? [t]).map((x) => `<i>${esc(x)}</i>`).join("")}</span>`).join("");
 const muted = ()         => (noVoice ? `<p class="mute">この画面では音声が出ません。上の文を読み上げてください。</p>` : "");
 
 function pickList(g      , ids          , on                          )         {
@@ -704,7 +704,7 @@ function viewNight(g      )         {
   const gone = (x      )         => `<p class="do">${role(x, g.rules)}はもういません。気づかれないよう、5秒ほど待ってから次へ。</p>`;
   const verdict = (i        , x      )         => {
     const wolf = g.players[i].role === "wolf";
-    return `<div class="verdict"><p>${san(g, i)}は</p><p class="mark" aria-hidden="true">${wolf ? "●" : "○"}</p><p class="ans">${wolf ? "人狼" : "人狼ではない"}</p></div><p class="do">この画面を${role(x, g.rules)}に見せてください。うなずいたら次へ。</p>`;
+    return `<div class="verdict"><p>${san(g, i)}は</p><p class="mark" aria-hidden="true">${wolf ? "●" : "○"}</p><p class="ans">${wolf ? "人狼" : "人狼ではない"}</p></div><p class="do">この画面を${role(x, g.rules)}に見せてください。<br>うなずいたら次へ。</p>`;
   };
   if (step.endsWith("Close")) {
     return page("night", {
@@ -719,14 +719,14 @@ function viewNight(g      )         {
     const v = G.nightResult(g);
     const row = (x      , t               , verb        ) => (t === null ? "" : `<li>${role(x, g.rules)}<span><b class="nm">${esc(G.nameOf(g, t))}</b>${verb}</span></li>`);
     body = `<ul class="check">${row("wolf", v.attack, "を襲う")}${row("seer", g.picks.seer, "を占う")}${row("knight", v.guard, "を守る")}</ul>
-      <p class="dead">明日の朝の犠牲者　<b class="nm">${v.victims.map((i) => esc(G.nameOf(g, i))).join("・") || "なし"}</b></p><p class="do">合っていれば次へ。朝になります。</p>`;
+      <p class="dead">明日の朝の犠牲者　<b class="nm">${v.victims.map((i) => esc(G.nameOf(g, i))).join("・") || "なし"}</b></p><p class="do">合っていれば次へ。<br>朝になります。</p>`;
   } else if (step === "seerResult") {
     body = who("seer") + (g.picks.seer !== null && G.having(g, "seer").length ? verdict(g.picks.seer, "seer") : gone("seer"));
   } else if (step === "medium") {
     const t = G.executedToday(g);
     body = who("medium") + (!G.having(g, "medium").length ? gone("medium") : t === null ? `<p class="do">今日は処刑がありません。首を横にふって伝えてから、次へ。</p>` : verdict(t, "medium"));
   } else {
-    const many = step === "wolf" && G.having(g, "wolf").length > 1 ? "2人以上いるときは、同じ人を指すまで待ちます。" : "";
+    const many = step === "wolf" && G.having(g, "wolf").length > 1 ? "<br>2人以上いるときは、同じ人を指すまで待ちます。" : "";
     const x = step            ;
     body = who(x) + (c ? `<p class="do">指さされた人を押してください。${many}</p>${pickList(g, G.targets(g, c), g.picks[c])}` : gone(x));
   }
