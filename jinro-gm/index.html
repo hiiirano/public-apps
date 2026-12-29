@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>人狼GM</title>
+    <meta name="description" content="対面の人狼を、音声の読み上げで進行。はじめてのGMでも「次へ」を押すだけで、役職配り、夜の行動、占いの結果、朝の発表、勝敗の判定まで進みます。登録不要・無料。" />
+    <meta name="theme-color" content="#11183a" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'none'; object-src 'none'" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./style.css?v=250f2c972f" />
+  </head>
+  <body data-sky="night">
+    <div id="app"></div>
+    <dialog id="menu" aria-label="メニュー"></dialog>
+    <div id="toast" hidden></div>
+    <div id="live" class="sr" aria-live="polite"></div>
+    <noscript><p>このアプリは JavaScript を使います。ブラウザの設定で有効にしてください。</p></noscript>
+    <script type="module" src="./app.js?v=947b006eab"></script>
+  </body>
+</html>
