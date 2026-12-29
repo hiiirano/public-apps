@@ -162,8 +162,10 @@ dialog .go + .alt { width: 100%; margin-top: 10px; }
 #toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 9; background: var(--ink); color: var(--earth); font-weight: 700; padding: 10px 20px; border-radius: 24px; width: max-content; max-width: 90vw; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+@media (max-width: 899px) { .cols > * + * > h2:first-child { margin-top: 30px; } }
 @media (min-width: 900px) {
-  .setup .ground, .setup .foot, .setup .say, .ground:has(.cols) { max-width: 1080px; }
+  .setup .ground, .setup .foot, .ground:has(.cols) { max-width: 1080px; }
+  .setup .say { max-width: 1044px; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
   .sky.big { --o: 210px; --up: 60px; padding-bottom: calc(var(--t) + 52px); }
   .orb { right: 16%; }
