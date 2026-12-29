@@ -170,8 +170,8 @@ dialog .go + .alt { width: 100%; margin-top: 10px; }
 @media (min-width: 600px) { .pick { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } }
 @media (max-width: 899px) { .cols > * + * > h2:first-child { margin-top: 30px; } }
 @media (min-width: 900px) {
-  .setup .ground, .setup .foot, .ground:has(.cols) { max-width: 1080px; }
-  .setup .say { max-width: 1044px; }
+  .page:has(.cols) :is(.ground, .foot) { max-width: 1080px; }
+  .page:has(.cols) .say { max-width: 1044px; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
   .sky.big { --o: 210px; --up: 60px; padding-bottom: calc(var(--t) + 52px); }
   .orb { right: 16%; }
