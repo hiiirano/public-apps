@@ -182,7 +182,10 @@ function newGame(names          , counts        , rules       , rng     )       
 
 const NO_PICKS                                = { wolf: null, seer: null, knight: null };
 const alive = (g      )           => g.players.flatMap((p, i) => (p.alive ? [i] : []));
+/** 敬称をつける。「けんたさん」「ゆいちゃん」のように名前に入っていれば、重ねない */
+const honor = (name        )         => (/(さん|くん|ちゃん|さま|君|様|先生|せんせい)$/.test(name) ? "" : "さん");
 const nameOf = (g      , i        )         => g.players[i].name;
+const callOf = (g      , i        )         => nameOf(g, i) + honor(nameOf(g, i));
 const having = (g      , r      )           => alive(g).filter((i) => g.players[i].role === r);
 const nightLogs = (g      )             => g.history.filter((h)                => h.kind === "night");
 const lastGuard = (g      )                => nightLogs(g).at(-1)?.guard ?? null;
@@ -228,7 +231,7 @@ function secretLines(g      , who        )                   {
     case "wolf":
       return [same ? `仲間は ${same}` : "仲間はいません。1人で戦います", "夜に呼ばれたら目を開け、襲う相手を指さします"];
     case "seer":
-      return ["夜に呼ばれたら目を開け、占う相手を指さします", g.white !== null ? `お告げ：${nameOf(g, g.white)}さんは人狼ではありません` : "人狼かどうかを、GMが教えます"];
+      return ["夜に呼ばれたら目を開け、占う相手を指さします", g.white !== null ? `お告げ：${callOf(g, g.white)}は人狼ではありません` : "人狼かどうかを、GMが教えます"];
     case "medium":
       return ["夜に呼ばれたら目を開けます", "その日に処刑された人が人狼だったかを、GMが教えます"];
     case "knight":
@@ -244,7 +247,7 @@ function secretLines(g      , who        )                   {
   }
 }
 
-const sans = (g      , ids          )         => ids.map((i) => `${nameOf(g, i)}さん`).join("と、");
+const sans = (g      , ids          )         => ids.map((i) => `${callOf(g, i)}`).join("と、");
 
 /** 読み上げる文。1つずつ間をあけて読む。夜は、退場した役職がいても文が変わらないようにする */
 function speech(g      )           {
@@ -269,7 +272,7 @@ function speech(g      )           {
       if (g.exec === null) return ["投票が、同数になりました。", "今日の犠牲者は、いません。"];
       return g.tie === "lot" ? ["投票が、同数になりました。", "くじで決めます。", `${sans(g, [g.exec])}が、処刑されました。`] : [`${sans(g, [g.exec])}が、処刑されました。`];
     }
-    case "handover": return [`ここからは、${nameOf(g, g.gm )}さんがゲームマスターです。`, "スマホを受け取ってください。"];
+    case "handover": return [`ここからは、${callOf(g, g.gm )}がゲームマスターです。`, "スマホを受け取ってください。"];
     case "night": {
       const s = stepOf(g);
       if (s.endsWith("Close")) return [`${r(s.slice(0, -5)        )}は、目を閉じてください。`];
@@ -404,9 +407,9 @@ function nextStep(g      )       {
 
 /** 「ひとつ前に戻す」で何が起きるか。戻せないときは null */
 function backLabel(g      )                {
-  if (g.phase === "deal" && g.turn > 0) return `${nameOf(g, g.turn - 1)}さんの番に戻す`;
-  if (g.phase === "vote") return g.voter > 0 ? `${nameOf(g, alive(g)[g.voter - 1])}さんの投票に戻す` : g.runoff ? "最初の投票からやり直す" : "話し合いに戻す";
-  if (g.phase === "count") return `${nameOf(g, alive(g).at(-1) )}さんの投票に戻す`;
+  if (g.phase === "deal" && g.turn > 0) return `${callOf(g, g.turn - 1)}の番に戻す`;
+  if (g.phase === "vote") return g.voter > 0 ? `${callOf(g, alive(g)[g.voter - 1])}の投票に戻す` : g.runoff ? "最初の投票からやり直す" : "話し合いに戻す";
+  if (g.phase === "count") return `${callOf(g, alive(g).at(-1) )}の投票に戻す`;
   if (g.phase === "tied") return "投票に戻す";
   if (g.phase === "exec") return g.rules.vote === "each" ? "開票に戻す" : "処刑する人を選び直す";
   if (g.phase === "night" && g.step > 0) return "夜のひとつ前の場面に戻す";
@@ -466,7 +469,7 @@ function parseGame(raw               )              {
   }
 }
 
-return { MIN_PLAYERS, MAX_PLAYERS, SPECIALS, LIMITS, MINUTES, DEFAULT_RULES, roleName, teamOf, presetFor, villagersIn, countsProblem, displayNames, newGame, alive, nameOf, having, lastGuard, executedToday, nightSteps, stepOf, caller, targets, nightResult, secretLines, speech, passOn, judge, startDay, timeLeft, toggleTimer, addMinute, startVote, voterOf, voteTargets, tallyOf, pointAt, declareTie, setTied, castVote, closeCount, confirmExec, startNight, pick, canNext, nextStep, backLabel, back, validRules, validCounts, parseGame };
+return { MIN_PLAYERS, MAX_PLAYERS, SPECIALS, LIMITS, MINUTES, DEFAULT_RULES, roleName, teamOf, presetFor, villagersIn, countsProblem, displayNames, newGame, alive, honor, nameOf, callOf, having, lastGuard, executedToday, nightSteps, stepOf, caller, targets, nightResult, secretLines, speech, passOn, judge, startDay, timeLeft, toggleTimer, addMinute, startVote, voterOf, voteTargets, tallyOf, pointAt, declareTie, setTied, castVote, closeCount, confirmExec, startNight, pick, canNext, nextStep, backLabel, back, validRules, validCounts, parseGame };
 })();
 {
 
@@ -506,7 +509,7 @@ const app = document.querySelector             ("#app") ;
 const menu = document.querySelector                   ("#menu") ;
 const live = document.querySelector             ("#live") ;
 const esc = (s        )         => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const san = (g      , i        )         => `<b class="nm">${esc(G.nameOf(g, i))}</b>さん`;
+const san = (g      , i        )         => `<b class="nm">${esc(G.nameOf(g, i))}</b>${G.honor(G.nameOf(g, i))}`;
 const role = (r      , rules       )         => G.roleName(r, rules.naming);
 
 function set(next             )       {
@@ -544,7 +547,7 @@ const hold = (label        , act        )         => `<button type="button" clas
 /** 読み上げる場面の下のボタン。左でもう一度読む、右で進む */
 const nav = (label        , act        , extra = "")         => `<div class="nav">${noVoice || !game || !G.speech(game).length ? "" : `<button type="button" class="alt" data-act="say">もう一度<br>読む</button>`}${main(label, act, extra)}</div>`;
 /** 読み上げる文を、同じ文のまま大きく出す */
-const lines = (g      )         => G.speech(g).map((t) => `<span>${esc(t.replace(/、/g, "、\u200b"))}</span>`).join("");
+const lines = (g      )         => G.speech(g).map((t) => `<span>${(t.match(/[^、]+、?/g) ?? [t]).map((x) => `<i>${esc(x)}</i>`).join("")}</span>`).join("");
 const muted = ()         => (noVoice ? `<p class="mute">この画面では音声が出ません。上の文を読み上げてください。</p>` : "");
 
 function pickList(g      , ids          , on                          )         {
@@ -607,13 +610,13 @@ function viewDeal(g      )         {
     return page("night", {
       cls: "cover", big: true, kicker, title: san(g, g.turn), lead: "スマホをこの人へ渡してください。",
       body: `<p class="tip"><b>自分の名前だと確かめてから</b>、長押ししてください。<br>ほかの人の役職は見ないでください。</p>`,
-      foot: hold(`${esc(G.nameOf(g, g.turn))}さんが長押しで見る`, "open"),
+      foot: hold(`${esc(G.callOf(g, g.turn))}が長押しで見る`, "open"),
     });
   }
   const me = g.players[g.turn];
   const [a, b] = G.secretLines(g, g.turn);
   return page("night", {
-    cls: "secret", kicker: `${esc(me.name)}さんだけが見る画面`, title: "", menu: false,
+    cls: "secret", kicker: `${esc(me.name + G.honor(me.name))}だけが見る画面`, title: "", menu: false,
     body: `<div class="card"><p class="you">あなたは</p><h1 class="role" tabindex="-1">${role(me.role, g.rules)}</h1><p class="info">${esc(a)}</p><p class="info">${esc(b)}</p></div>`,
     foot: main(g.turn + 1 < g.players.length ? "とじて次の人へ" : "とじて村へ", "next"),
   });
@@ -661,7 +664,7 @@ function viewVote(g      )         {
   return page("dusk", {
     cls: "talk", kicker, title: lines(g),
     body: `${muted()}<p class="do">いちばん多く指された人を押してください。</p>${pickList(g, G.voteTargets(g), picked)}<p class="center">${sub(g.runoff ? "また同数だった" : "同数だった", "tie")}</p>`,
-    foot: nav(picked === null ? "1人選んでください" : `${esc(G.nameOf(g, picked))}さんを処刑`, "point", picked === null ? "disabled" : ""),
+    foot: nav(picked === null ? "1人選んでください" : `${esc(G.callOf(g, picked))}を処刑`, "point", picked === null ? "disabled" : ""),
   });
 }
 function viewTied(g      )         {
@@ -687,7 +690,7 @@ function viewHandover(g      )         {
   return page("night", {
     big: true, cls: "talk cover", kicker: "GMの交代", title: lines(g),
     body: `${muted()}<p class="tip">ここから先は、全員の役職が分かる画面になります。ほかの人には見せないでください。<br>GMは、大きい文が流れたら下の説明どおりに押すだけです。</p>`,
-    foot: hold(`${esc(G.nameOf(g, g.gm ))}さんが長押しで始める`, "gm"),
+    foot: hold(`${esc(G.callOf(g, g.gm ))}が長押しで始める`, "gm"),
   });
 }
 
