@@ -1,0 +1,15 @@
+{
+  "name": "jinro-gm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "対面の人狼を、音声の読み上げで進行する",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test src/game.test.ts",
+    "test:ui": "node tests/ui.mjs && node tests/a11y.mjs",
+    "icons": "python3 scripts/icons.py",
+    "fonts": "python3 scripts/fonts.py"
+  }
+}
