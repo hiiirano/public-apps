@@ -24,6 +24,7 @@
 | [日陰MAP 新宿β](https://hiiirano.github.io/public-apps/shade-map/) | 地下と屋根で日なたを何分減らせるか比べる | [フォルダ](apps/shade-map/) |
 | [星と余白（占い）](https://hiiirano.github.io/public-apps/fortune/) | タロット・易・数秘など11種類を、仕組みつきで試す | [フォルダ](apps/fortune/) |
 | [マダミスAIテストプレイ](https://hiiirano.github.io/public-apps/madamis-testplay/) | 自作のマダミスをAIだけで1卓遊ばせ、解けるかを確かめる | [フォルダ](apps/madamis-testplay/) |
+| [人狼GM](https://hiiirano.github.io/public-apps/jinro-gm/) | 音声と「次へ」だけで、はじめてでも人狼を進行できる | [フォルダ](apps/jinro-gm/) |
 
 ## 掲載と配信
 

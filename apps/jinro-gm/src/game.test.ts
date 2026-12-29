@@ -208,3 +208,8 @@ test("壊れた保存は捨てる", () => {
   for (const b of bad) assert.equal(G.parseGame(JSON.stringify(b)), null, JSON.stringify(b)?.slice(0, 60));
   assert.equal(G.parseGame("{こわれ"), null); assert.equal(G.parseGame(null), null);
 });
+
+test("名前に敬称が入っていれば重ねない", () => {
+  for (const n of ["けんたさん", "ゆいちゃん", "そらくん", "田中先生"]) assert.equal(G.honor(n), "", n);
+  for (const n of ["たなか", "9番", "さとみ"]) assert.equal(G.honor(n), "さん", n);
+});

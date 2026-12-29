@@ -83,8 +83,8 @@ assert.ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(app), "通信す�
 for (const i of JSON.parse(readFileSync(at("../dist/manifest.webmanifest"), "utf8")).icons) assert.ok(existsSync(at(`../dist/${i.src}`)), i.src);
 { // Service Worker を模擬の控えで動かし、通信を切ってもページと部品が返るか
   const on = {}, store = new Map(), root = "https://example.test/jinro-gm/", full = (u) => new URL(typeof u === "string" ? u : u.url, root).href;
-  const cache = { addAll: async (l) => { for (const u of l) store.set(full(u), `中身:${u}`); }, match: async (r, o) => { const u = full(r); return store.get(u) ?? (o?.ignoreSearch ? store.get(u.split("?")[0]) : undefined); } };
-  vm.runInNewContext(sw, { self: { addEventListener: (n, f) => { on[n] = f; }, location: { origin: "https://example.test" } }, caches: { open: async () => cache, keys: async () => [], delete: async () => true }, fetch: async () => { throw new Error("オフライン"); }, URL, Promise });
+  const cache = { addAll: async (l) => { for (const u of l) store.set(full(u), `中身:${u.url ?? u}`); }, match: async (r, o) => { const u = full(r); return store.get(u) ?? (o?.ignoreSearch ? store.get(u.split("?")[0]) : undefined); } };
+  vm.runInNewContext(sw, { self: { addEventListener: (n, f) => { on[n] = f; }, location: { origin: "https://example.test" } }, caches: { open: async () => cache, keys: async () => [], delete: async () => true }, fetch: async () => { throw new Error("オフライン"); }, URL, Promise, Request: class { constructor(url, o) { this.url = url; assert.equal(o.cache, "reload"); } } });
   const run = (n, e) => new Promise((ok, ng) => on[n]({ ...e, waitUntil: (p) => p.then(ok, ng), respondWith: (p) => p.then(ok, ng) }));
   await run("install", {});
   assert.equal(await run("fetch", { request: { method: "GET", url: `${root}?utm=1`, mode: "navigate" } }), "中身:./");

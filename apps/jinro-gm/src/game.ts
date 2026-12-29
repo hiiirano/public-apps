@@ -181,7 +181,10 @@ export function newGame(names: string[], counts: Counts, rules: Rules, rng: Rng)
 
 const NO_PICKS: Record<Caller, number | null> = { wolf: null, seer: null, knight: null };
 export const alive = (g: Game): number[] => g.players.flatMap((p, i) => (p.alive ? [i] : []));
+/** 敬称をつける。「けんたさん」「ゆいちゃん」のように名前に入っていれば、重ねない */
+export const honor = (name: string): string => (/(さん|くん|ちゃん|さま|君|様|先生|せんせい)$/.test(name) ? "" : "さん");
 export const nameOf = (g: Game, i: number): string => g.players[i].name;
+export const callOf = (g: Game, i: number): string => nameOf(g, i) + honor(nameOf(g, i));
 export const having = (g: Game, r: Role): number[] => alive(g).filter((i) => g.players[i].role === r);
 const nightLogs = (g: Game): NightLog[] => g.history.filter((h): h is NightLog => h.kind === "night");
 export const lastGuard = (g: Game): number | null => nightLogs(g).at(-1)?.guard ?? null;
@@ -227,7 +230,7 @@ export function secretLines(g: Game, who: number): [string, string] {
     case "wolf":
       return [same ? `仲間は ${same}` : "仲間はいません。1人で戦います", "夜に呼ばれたら目を開け、襲う相手を指さします"];
     case "seer":
-      return ["夜に呼ばれたら目を開け、占う相手を指さします", g.white !== null ? `お告げ：${nameOf(g, g.white)}さんは人狼ではありません` : "人狼かどうかを、GMが教えます"];
+      return ["夜に呼ばれたら目を開け、占う相手を指さします", g.white !== null ? `お告げ：${callOf(g, g.white)}は人狼ではありません` : "人狼かどうかを、GMが教えます"];
     case "medium":
       return ["夜に呼ばれたら目を開けます", "その日に処刑された人が人狼だったかを、GMが教えます"];
     case "knight":
@@ -243,7 +246,7 @@ export function secretLines(g: Game, who: number): [string, string] {
   }
 }
 
-const sans = (g: Game, ids: number[]): string => ids.map((i) => `${nameOf(g, i)}さん`).join("と、");
+const sans = (g: Game, ids: number[]): string => ids.map((i) => `${callOf(g, i)}`).join("と、");
 
 /** 読み上げる文。1つずつ間をあけて読む。夜は、退場した役職がいても文が変わらないようにする */
 export function speech(g: Game): string[] {
@@ -268,7 +271,7 @@ export function speech(g: Game): string[] {
       if (g.exec === null) return ["投票が、同数になりました。", "今日の犠牲者は、いません。"];
       return g.tie === "lot" ? ["投票が、同数になりました。", "くじで決めます。", `${sans(g, [g.exec])}が、処刑されました。`] : [`${sans(g, [g.exec])}が、処刑されました。`];
     }
-    case "handover": return [`ここからは、${nameOf(g, g.gm!)}さんがゲームマスターです。`, "スマホを受け取ってください。"];
+    case "handover": return [`ここからは、${callOf(g, g.gm!)}がゲームマスターです。`, "スマホを受け取ってください。"];
     case "night": {
       const s = stepOf(g);
       if (s.endsWith("Close")) return [`${r(s.slice(0, -5) as Role)}は、目を閉じてください。`];
@@ -403,9 +406,9 @@ export function nextStep(g: Game): Game {
 
 /** 「ひとつ前に戻す」で何が起きるか。戻せないときは null */
 export function backLabel(g: Game): string | null {
-  if (g.phase === "deal" && g.turn > 0) return `${nameOf(g, g.turn - 1)}さんの番に戻す`;
-  if (g.phase === "vote") return g.voter > 0 ? `${nameOf(g, alive(g)[g.voter - 1])}さんの投票に戻す` : g.runoff ? "最初の投票からやり直す" : "話し合いに戻す";
-  if (g.phase === "count") return `${nameOf(g, alive(g).at(-1)!)}さんの投票に戻す`;
+  if (g.phase === "deal" && g.turn > 0) return `${callOf(g, g.turn - 1)}の番に戻す`;
+  if (g.phase === "vote") return g.voter > 0 ? `${callOf(g, alive(g)[g.voter - 1])}の投票に戻す` : g.runoff ? "最初の投票からやり直す" : "話し合いに戻す";
+  if (g.phase === "count") return `${callOf(g, alive(g).at(-1)!)}の投票に戻す`;
   if (g.phase === "tied") return "投票に戻す";
   if (g.phase === "exec") return g.rules.vote === "each" ? "開票に戻す" : "処刑する人を選び直す";
   if (g.phase === "night" && g.step > 0) return "夜のひとつ前の場面に戻す";
